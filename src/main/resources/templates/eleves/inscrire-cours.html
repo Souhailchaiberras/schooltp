@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscrire à un Cours</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-graduation-cap"></i> Gestion Scolaire
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Accueil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/eleves">Élèves</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/filieres">Filières</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/cours">Cours</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4>
+                        <i class="fas fa-user-graduate"></i>
+                        Inscrire <span th:text="${eleve.prenom + ' ' + eleve.nom}"></span> à un Cours
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>Filière:</strong> <span th:text="${eleve.filiere.nom}"></span>
+                    </div>
+
+                    <h5 class="mb-3">Cours Disponibles pour cette Filière</h5>
+
+                    <div th:if="${!#lists.isEmpty(cours)}" class="list-group">
+                        <div th:each="c : ${cours}" class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1" th:text="${c.intitule}"></h6>
+                                    <small class="text-muted" th:text="'Code: ' + ${c.code}"></small>
+                                </div>
+                                <form th:action="@{/eleves/{eleveId}/inscrire-cours/{coursId}(eleveId=${eleve.id}, coursId=${c.id})}"
+                                      method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            th:disabled="${eleve.cours.contains(c)}"
+                                            th:text="${eleve.cours.contains(c)} ? 'Déjà inscrit' : 'Inscrire'">
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(cours)}" class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Aucun cours disponible pour cette filière
+                    </div>
+
+                    <div class="mt-4">
+                        <a th:href="@{/eleves/{id}(id=${eleve.id})}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour aux détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
